@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>U&I — Sign up</title>
+  <link rel="stylesheet" href="/assets/styles.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">U&amp;I</div>
+    <nav class="nav">
+      <a href="/index.html">Home</a>
+      <a href="/signup.html" class="active">Sign up</a>
+      <a href="/signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Create your account</h1>
+    <p>Your one‑time signup fee is <strong id="signupFee">$0.00</strong> (15% less than baseline).</p>
+
+    <form id="signupForm" class="form" autocomplete="on">
+      <label>
+        Email
+        <input type="email" name="email" required>
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" minlength="8" required>
+      </label>
+
+      <fieldset>
+        <legend>Choose payment method</legend>
+        <label><input type="radio" name="paymethod" value="paypal" checked> PayPal</label>
+        <label><input type="radio" name="paymethod" value="momo"> Mobile Money</label>
+        <label><input type="radio" name="paymethod" value="card"> Visa / Debit Card</label>
+      </fieldset>
+
+      <button type="submit">Pay &amp; Create Account</button>
+      <p class="note">Real secrets are handled server‑side (Netlify Functions + environment variables).</p>
+    </form>
+
+    <div id="result" class="result" aria-live="polite" style="display:none;"></div>
+  </main>
+
+  <footer class="site-footer">
+    <small id="dateKla"></small>
+  </footer>
+
+  <script>
+    // Kampala date
+    (function(){
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-UG', { timeZone: 'Africa/Kampala', dateStyle: 'full', timeStyle: 'short' });
+      const el = document.getElementById('dateKla');
+      if (el) el.textContent = 'Date: ' + fmt.format(now);
+    })();
+
+    // Compute fee (15% less) + route to Netlify Functions
+    (async function(){
+      const feeEl = document.getElementById('signupFee');
+      const form  = document.getElementById('signupForm');
+      const result= document.getElementById('result');
+
+      let baseline = 0;
+      try {
+        const r = await fetch('/.netlify/functions/config');
+        const j = await r.json();
+        baseline = parseFloat(j.BASELINE_SIGNUP_FEE_USD || '0');
+      } catch(_) { baseline = 0; }
+
+      const price = Math.max(0, baseline * 0.85);
+      feeEl.textContent = '$' + price.toFixed(2);
+
+      form.addEventListener('submit', async (ev)=>{
+        ev.preventDefault();
+        const fd = new FormData(form);
+        const email = fd.get('email');
+        const method= fd.get('paymethod');
+
+        result.style.display = 'block';
+        result.textContent = 'Processing via ' + method + '...';
+
+        try {
+          let endpoint = '';
+          if (method === 'paypal') endpoint = '/.netlify/functions/paypalCreateOrder';
+          else if (method === 'momo') endpoint = '/.netlify/functions/momoCharge';
+          else endpoint = '/.netlify/functions/cardCheckout';
+
+          const payRes = await fetch(endpoint, {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ email, amount: price })
+          });
+          const payOut = await payRes.json();
+
+          if (payOut.status === 'ok') {
+            // Auto payout stub (server-side uses env vars; nothing sensitive here)
+            await fetch('/.netlify/functions/payoutOnSignup', {
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body: JSON.stringify({ email, amount: price })
+            });
+            result.textContent = 'Success! Your account is created.';
+          } else {
+            result.textContent = 'Payment failed: ' + (payOut.error || 'unknown');
+          }
+        } catch(e){
+          result.textContent = 'Error: ' + e.message;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
