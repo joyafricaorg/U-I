@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>U&I — Home</title>
+  <link rel="stylesheet" href="/assets/styles.css"/>
+  <meta name="description" content="U&I — adult video platform MVP"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">U&amp;I</div>
+    <nav class="nav">
+      <a href="/index.html" class="active">Home</a>
+      <a href="/signup.html">Sign up</a>
+      <a href="/signin.html">Sign in</a>
+    </nav>
+  </header>
+
+  <!-- Age Gate -->
+  <section class="age-gate" id="ageGate">
+    <div class="panel">
+      <h1>18+ Only</h1>
+      <p>This website contains adult material. You must be 18+ to enter.</p>
+      <button id="enterBtn">I am 18+</button>
+      <button id="leaveBtn" class="ghost">Leave</button>
+    </div>
+  </section>
+
+  <main id="content" class="hidden">
+    <section class="hero">
+      <h2>Welcome to U&amp;I</h2>
+      <p>Explore categories, trending videos, and creators.</p>
+      <a class="cta" href="/signup.html">Become a member</a>
+    </section>
+
+    <section class="grid">
+      <article class="card"><div class="thumb"></div><h3>Featured 1</h3></article>
+      <article class="card"><div class="thumb"></div><h3>Featured 2</h3></article>
+      <article class="card"><div class="thumb"></div><h3>Featured 3</h3></article>
+      <article class="card"><div class="thumb"></div><h3>Featured 4</h3></article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small id="dateKla"></small>
+  </footer>
+
+  <script>
+    // Age gate + Africa/Kampala date
+    (function(){
+      const gate = document.getElementById('ageGate');
+      const content = document.getElementById('content');
+      const enter = document.getElementById('enterBtn');
+      const leave = document.getElementById('leaveBtn');
+
+      if (enter) enter.addEventListener('click', ()=>{
+        if(gate) gate.classList.add('hidden');
+        if(content) content.classList.remove('hidden');
+      });
+      if (leave) leave.addEventListener('click', ()=>{ window.location.href='https://www.google.com'; });
+
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-UG', {
+        timeZone: 'Africa/Kampala',
+        dateStyle: 'full',
+        timeStyle: 'short'
+      });
+      const el = document.getElementById('dateKla');
+      if (el) el.textContent = 'Date: ' + fmt.format(now);
+    })();
+  </script>
+</body>
+</html>
