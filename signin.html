@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>U&I — Sign in</title>
+  <link rel="stylesheet" href="/assets/styles.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">U&amp;I</div>
+    <nav class="nav">
+      <a href="/index.html">Home</a>
+      <a href="/signup.html">Sign up</a>
+      <a href="/signin.html" class="active">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Sign in</h1>
+    <form class="form">
+      <label>
+        Email
+        <input type="email" required>
+      </label>
+      <label>
+        Password
+        <input type="password" required>
+      </label>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <small id="dateKla"></small>
+  </footer>
+
+  <script>
+    // Kampala date
+    (function(){
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-UG', { timeZone: 'Africa/Kampala', dateStyle: 'full', timeStyle: 'short' });
+      const el = document.getElementById('dateKla');
+      if (el) el.textContent = 'Date: ' + fmt.format(now);
+    })();
+  </script>
+</body>
+</html>
